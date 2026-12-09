@@ -177,6 +177,22 @@ def test_get_type_errors():
         get_type(df)
 
 
+@pytest.mark.parametrize(
+    "data, message",
+    [
+        ([], "collection list must not be empty"),
+        ([np.zeros((1, 2)), None], "np-list must contain 2D np.ndarray"),
+    ],
+)
+def test_get_type_invalid_collection_lists(data, message):
+    """Check that malformed lists respect both validation modes."""
+    with pytest.raises(TypeError, match=message):
+        get_type(data)
+    assert get_type(data, raise_error=False) is None
+    assert not is_collection(data)
+    assert not is_tabular(data)
+
+
 def _make_flat_collection(X):
     if isinstance(X, pd.DataFrame):
         Y = X.copy()

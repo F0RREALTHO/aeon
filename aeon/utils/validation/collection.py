@@ -334,7 +334,7 @@ def get_type(X, raise_error=True):
     X : collection
         See aeon.utils.data_types.COLLECTIONS_DATA_TYPES for details.
     raise_error : bool, default=True
-        If True, raise a ValueError if the input is not a valid type.
+        If True, raise a TypeError if the input is not a valid type.
         If False, returns None when an error would be raised.
 
     Returns
@@ -344,10 +344,9 @@ def get_type(X, raise_error=True):
 
     Raises
     ------
-    ValueError
+    TypeError
         X np.ndarray but does not have 2 or 3 dimensions.
-        X is a list but not of np.ndarray or pd.DataFrame or contained data has an
-        inconsistent number of channels.
+        X is an empty list or is not a list of valid 2D arrays or DataFrames.
         X is a pd.DataFrame of non-float primitives.
         X is not a valid type.
         Only if raise_error is True.
@@ -371,15 +370,20 @@ def get_type(X, raise_error=True):
         else:
             msg = f"ERROR np.ndarray must be 2D or 3D but found {X.ndim}"
     elif isinstance(X, list):  # np-list or df-list
-        if isinstance(X[0], np.ndarray):
+        if not X:
+            msg = "ERROR collection list must not be empty"
+        elif isinstance(X[0], np.ndarray):
             for a in X:
+                if not isinstance(a, np.ndarray):
+                    msg = "ERROR np-list must contain 2D np.ndarray"
+                    break
                 if not np.issubdtype(a.dtype, np.floating) and not np.issubdtype(
                     a.dtype, np.integer
                 ):
                     msg = "ERROR all np-list arrays must contain numeric values only"
                     break
                 # if one is numpy they must all be 2D numpy
-                elif not (isinstance(a, np.ndarray) and a.ndim == 2):
+                elif a.ndim != 2:
                     msg = f"ERROR np-list must contain 2D np.ndarray but found {a.ndim}"
                     break
             if msg is None:
